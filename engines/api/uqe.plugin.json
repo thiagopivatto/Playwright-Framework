@@ -1,0 +1,17 @@
+{
+  "id": "@uqe/engine-api",
+  "kind": "engine",
+  "version": "0.1.0",
+  "contractsVersion": "1",
+  "displayName": "API Testing Engine",
+  "entry": "./dist/index.js",
+  "platform": "api",
+  "capabilities": [
+    "api.http",
+    "api.rest",
+    "api.headers",
+    "api.json",
+    "api.status"
+  ],
+  "description": "First-class HTTP/REST API testing adapter for Universal QE"
+}

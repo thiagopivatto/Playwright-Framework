@@ -21,8 +21,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@uqe/contracts": "workspace:*",
-    "@uqe/shared": "workspace:*"
+    "@uqe/contracts": "*",
+    "@uqe/shared": "*"
   },
   "devDependencies": {
     "typescript": "^5.7.2",

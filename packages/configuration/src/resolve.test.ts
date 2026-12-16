@@ -8,6 +8,7 @@ describe('resolveConfig', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.value.config.defaultEngine).toBe('playwright');
+    expect(result.value.config.activeEnvironment).toBe('local');
     expect(result.value.config.ai.enabled).toBe(false);
     expect(result.value.sources).toEqual(['framework-defaults']);
   });

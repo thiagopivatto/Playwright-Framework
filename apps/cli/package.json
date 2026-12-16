@@ -18,10 +18,16 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@uqe/configuration": "workspace:*",
-    "@uqe/core": "workspace:*",
-    "@uqe/engine-web-playwright": "workspace:*",
-    "@uqe/shared": "workspace:*"
+    "@uqe/ai-gateway": "*",
+    "@uqe/configuration": "*",
+    "@uqe/core": "*",
+    "@uqe/engine-api": "*",
+    "@uqe/engine-database": "*",
+    "@uqe/engine-web-playwright": "*",
+    "@uqe/integrations": "*",
+    "@uqe/security": "*",
+    "@uqe/shared": "*",
+    "yaml": "^2.6.1"
   },
   "devDependencies": {
     "typescript": "^5.7.2",

@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+**/dist
+.turbo
+.git
+.uqe/evidence
+.uqe/history
+.uqe/reports
+.uqe/data
+*.log
+coverage
+playwright-report
+test-results

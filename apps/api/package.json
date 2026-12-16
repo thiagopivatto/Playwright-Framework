@@ -1,0 +1,11 @@
+{
+  "name": "@uqe/api",
+  "version": "0.1.0",
+  "description": "Local control-plane HTTP API for Universal QE",
+  "license": "Apache-2.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

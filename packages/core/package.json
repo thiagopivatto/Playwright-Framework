@@ -21,11 +21,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@uqe/configuration": "workspace:*",
-    "@uqe/contracts": "workspace:*",
-    "@uqe/engine-registry": "workspace:*",
-    "@uqe/plugin-system": "workspace:*",
-    "@uqe/shared": "workspace:*"
+    "@uqe/configuration": "*",
+    "@uqe/contracts": "*",
+    "@uqe/engine-registry": "*",
+    "@uqe/plugin-system": "*",
+    "@uqe/shared": "*"
   },
   "devDependencies": {
     "typescript": "^5.7.2",

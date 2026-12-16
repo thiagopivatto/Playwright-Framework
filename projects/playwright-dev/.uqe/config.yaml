@@ -1,0 +1,75 @@
+# Universal QE — project: playwright-dev
+# Secrets live in .uqe/secrets/ (never commit values)
+project:
+  name: Playwright
+  slug: playwright-dev
+  application: Playwright
+  template: basic
+defaultEngine: playwright
+activeEnvironment: local
+environments:
+  local:
+    baseUrl: https://playwright.dev/
+    apiBaseUrl: https://httpbin.org
+    variables: {}
+    secrets:
+      - api-token
+    label: local
+    links:
+      home: https://playwright.dev/
+      api: https://httpbin.org
+    credentials:
+      default:
+        username: demo
+        passwordSecret: password
+        tokenSecret: api-token
+  staging:
+    baseUrl: https://playwright.dev/
+    apiBaseUrl: https://httpbin.org
+    variables: {}
+    secrets:
+      - api-token
+    label: staging
+    links:
+      home: https://playwright.dev/
+      api: https://httpbin.org
+    credentials:
+      default:
+        username: demo
+        passwordSecret: password
+        tokenSecret: api-token
+execution:
+  retries: 1
+  retryFlakyOnly: true
+  stepTimeoutMs: 15000
+reporting:
+  formats:
+    - json
+    - html
+    - junit
+  stepTimeline: true
+policy:
+  blockHeadedInProd: true
+  blockWriteInProd: true
+quarantine:
+  enabled: false
+  threshold: 0.4
+auth:
+  defaultCredential: default
+engines:
+  playwright:
+    browser: chromium
+    headless: false
+    screenshotOnFinish: true
+  api:
+    timeoutMs: 30000
+  database:
+    driver: sqlite
+    database: .uqe/data/local.db
+    allowWrite: false
+    timeoutMs: 15000
+    allowedSchemas: []
+ai:
+  enabled: false
+parameters:
+  locale: en-US

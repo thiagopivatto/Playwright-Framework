@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Universal QE — Control Plane</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Sora:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <p class="brand-name">Universal QE</p>
+            <p class="brand-sub">Control plane</p>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Primary">
+          <button type="button" class="nav-btn active" data-tab="run"><span class="dot"></span>Execute</button>
+          <button type="button" class="nav-btn" data-tab="params"><span class="dot"></span>Parameters</button>
+          <button type="button" class="nav-btn" data-tab="config"><span class="dot"></span>Configure</button>
+          <button type="button" class="nav-btn" data-tab="history"><span class="dot"></span>History</button>
+          <button type="button" class="nav-btn" data-tab="evidence"><span class="dot"></span>Evidence</button>
+          <button type="button" class="nav-btn" data-tab="reports"><span class="dot"></span>Reports</button>
+          <button type="button" class="nav-btn" data-tab="insights"><span class="dot"></span>Analytics</button>
+        </nav>
+        <div class="sidebar-foot">
+          Local-first · black / cyan<br />
+          Compact video · selectable cases
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <h1 id="pageTitle">Execute</h1>
+          <div class="topbar-meta">
+            <label class="project-switch">
+              <span>Project</span>
+              <select id="projectSelect"></select>
+            </label>
+            <div class="status-pill" id="connection">Checking…</div>
+          </div>
+        </header>
+
+        <main class="content">
+          <!-- EXECUTE -->
+          <section class="view active" id="view-run" data-view="run">
+            <div class="grid-3">
+              <div class="panel">
+                <h2>Run setup</h2>
+                <div class="segmented" role="group" aria-label="Execution mode">
+                  <button type="button" class="seg-btn active" data-mode="normal" id="modeNormalBtn">
+                    Normal<small>Sequential</small>
+                  </button>
+                  <button type="button" class="seg-btn" data-mode="parallel" id="modeParallelBtn">
+                    Parallel<small>Concurrent</small>
+                  </button>
+                </div>
+                <div class="mode-extra" id="parallelOptions">
+                  <div class="fields">
+                    <label>Workers
+                      <select id="runWorkers">
+                        <option value="2">2</option>
+                        <option value="4" selected>4</option>
+                        <option value="6">6</option>
+                        <option value="8">8</option>
+                      </select>
+                    </label>
+                    <label>Shard
+                      <input id="runShard" type="text" placeholder="1/2" />
+                    </label>
+                  </div>
+                </div>
+
+                <h2 class="mt">Browser</h2>
+                <div class="fields">
+                  <label>Display
+                    <select id="runDisplayMode">
+                      <option value="headed">Headed</option>
+                      <option value="headless">Headless</option>
+                    </select>
+                  </label>
+                  <label>Device
+                    <select id="runDevice"></select>
+                  </label>
+                  <label>Capture
+                    <select id="runCapture">
+                      <option value="default">Screenshots</option>
+                      <option value="trace">Screenshots + trace</option>
+                    </select>
+                  </label>
+                  <label class="check" style="align-content:end;padding-bottom:8px">
+                    <input id="runVideo" type="checkbox" checked /> Compact video (640×360)
+                  </label>
+                </div>
+
+                <h2 class="mt">Test cases</h2>
+                <div class="actions tight" style="margin-bottom:8px">
+                  <button type="button" class="btn ghost sm" id="selectAllTestsBtn">Select all</button>
+                  <button type="button" class="btn ghost sm" id="selectNoneTestsBtn">None</button>
+                  <button type="button" class="btn ghost sm" id="refreshTestsBtn">Refresh</button>
+                </div>
+                <div id="testList" class="test-list">
+                  <p class="empty">Loading tests…</p>
+                </div>
+
+                <div class="actions">
+                  <button type="button" class="btn primary" id="runSelectedBtn">Run selected</button>
+                  <button type="button" class="btn" id="runAllBtn">Full suite</button>
+                </div>
+
+                <h2 class="mt">Overrides</h2>
+                <div class="fields">
+                  <label>Tag <input id="runTag" type="text" placeholder="smoke" /></label>
+                  <label>API path <input id="runApiPath" type="text" placeholder="/get" /></label>
+                  <label>DB query <input id="runDbQuery" type="text" placeholder="SELECT 1 AS ok" /></label>
+                  <label>Visual <input id="runVisual" type="text" placeholder="home" /></label>
+                </div>
+                <p class="hint" id="configPath"></p>
+              </div>
+
+              <div class="panel split-right">
+                <div>
+                  <div class="panel-head">
+                    <h2 style="margin:0">Live log</h2>
+                    <button type="button" class="btn ghost sm" id="clearOutputBtn">Clear</button>
+                  </div>
+                  <pre id="output" class="output">Select tests on the left, then Run selected.</pre>
+                </div>
+                <div>
+                  <div class="panel-head">
+                    <h2 style="margin:0">Results</h2>
+                    <span class="muted" id="resultsMeta">—</span>
+                  </div>
+                  <div id="runResults" class="results-list">
+                    <p class="empty">No run yet.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <h2 style="margin:0">Execution snapshot</h2>
+                  <button type="button" class="btn ghost sm" id="refreshStatsBtn">Refresh</button>
+                </div>
+                <div id="execStats" class="stat-row">
+                  <div class="stat"><strong>—</strong><span>Total</span></div>
+                  <div class="stat pass"><strong>—</strong><span>Passed</span></div>
+                  <div class="stat fail"><strong>—</strong><span>Failed</span></div>
+                  <div class="stat"><strong>—</strong><span>Errors</span></div>
+                </div>
+                <h2 class="mt">Trend</h2>
+                <div class="chart-box"><canvas id="miniChart" width="360" height="160"></canvas></div>
+                <h2 class="mt">Detail</h2>
+                <div id="resultDetail" class="detail-pane">Click a result row to inspect status / args.</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PARAMETERS -->
+          <section class="view" id="view-params" data-view="params" hidden>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <h2 style="margin:0">Environments &amp; parameters</h2>
+                  <div class="actions tight">
+                    <button type="button" class="btn primary" id="saveParamsBtn">Save</button>
+                    <button type="button" class="btn ghost" id="reloadParamsBtn">Reload</button>
+                  </div>
+                </div>
+                <p class="lede">URLs, links, variables, credential names. Secrets stay in <code>.uqe/secrets/</code>.</p>
+                <div class="fields">
+                  <label>Active environment
+                    <input id="activeEnvironment" type="text" list="envNameList" />
+                    <datalist id="envNameList"></datalist>
+                  </label>
+                  <label>Label <input id="envLabel" type="text" /></label>
+                  <label class="wide">Known environments <div id="envChips" class="env-chips"></div></label>
+                  <label class="wide">Web URL <input id="webUrl" type="url" /></label>
+                  <label class="wide">API URL <input id="apiUrl" type="url" /></label>
+                  <label class="wide">Admin URL <input id="adminUrl" type="url" /></label>
+                  <label>Postgres <input id="databaseUrl" type="text" /></label>
+                  <label>SQLite <input id="dbFile" type="text" /></label>
+                </div>
+                <h2 class="mt">Links</h2>
+                <label class="wide"><textarea id="linksText" class="mono" rows="3"></textarea></label>
+                <h2 class="mt">Variables</h2>
+                <label class="wide"><textarea id="variablesText" class="mono" rows="3"></textarea></label>
+                <h2 class="mt">Parameters</h2>
+                <label class="wide"><textarea id="parametersText" class="mono" rows="2"></textarea></label>
+                <h2 class="mt">Credentials</h2>
+                <div class="fields">
+                  <label>Profile <input id="defaultCredential" type="text" /></label>
+                  <label>Username <input id="credUsername" type="text" /></label>
+                  <label>Email <input id="credEmail" type="email" /></label>
+                  <label>Password secret <input id="credPasswordSecret" type="text" /></label>
+                  <label>Token secret <input id="credTokenSecret" type="text" /></label>
+                  <label>Secret keys <input id="secretsList" type="text" /></label>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <h2 style="margin:0">Secrets vault</h2>
+                  <button type="button" class="btn ghost sm" id="refreshSecretsBtn">Refresh</button>
+                </div>
+                <div class="fields">
+                  <label>Name <input id="secretName" type="text" /></label>
+                  <label>Value <input id="secretValue" type="password" autocomplete="new-password" /></label>
+                </div>
+                <div class="actions">
+                  <button type="button" class="btn primary" id="saveSecretBtn">Save secret</button>
+                  <button type="button" class="btn danger" id="deleteSecretBtn">Delete</button>
+                </div>
+                <div id="secretsListView" class="table-wrap" style="margin-top:10px"><p class="empty">No secrets.</p></div>
+                <h2 class="mt">Resolved bag</h2>
+                <pre id="paramsPreview" class="output sm"></pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- CONFIGURE -->
+          <section class="view" id="view-config" data-view="config" hidden>
+            <div class="panel">
+              <div class="panel-head">
+                <h2 style="margin:0">Project &amp; engines</h2>
+                <div class="actions tight">
+                  <button type="button" class="btn primary" id="saveBtn">Save</button>
+                  <button type="button" class="btn ghost" id="reloadBtn">Reload</button>
+                </div>
+              </div>
+              <div class="fields">
+                <label>Project name <input id="projectName" type="text" /></label>
+                <label>Application <input id="application" type="text" /></label>
+                <label>Slug <input id="projectSlug" type="text" /></label>
+                <label>Owner <input id="projectOwner" type="text" /></label>
+                <label class="wide">Description <input id="projectDescription" type="text" /></label>
+              </div>
+              <h2 class="mt">Browsers</h2>
+              <div class="fields">
+                <label>Browser
+                  <select id="browser">
+                    <option value="chromium">Chromium</option>
+                    <option value="firefox">Firefox</option>
+                    <option value="webkit">WebKit</option>
+                  </select>
+                </label>
+                <label>Default engine
+                  <select id="defaultEngine">
+                    <option value="playwright">Playwright</option>
+                    <option value="api">API</option>
+                    <option value="database">Database</option>
+                  </select>
+                </label>
+                <label>Default device <select id="device"></select></label>
+                <label>storageState <input id="storageState" type="text" /></label>
+                <label>Login URL <input id="loginUrl" type="text" /></label>
+                <label>API timeout <input id="apiTimeoutMs" type="number" /></label>
+                <label>DB timeout <input id="dbTimeoutMs" type="number" /></label>
+              </div>
+              <div class="checks row">
+                <label class="check"><input id="headless" type="checkbox" /> Headless default</label>
+                <label class="check"><input id="screenshotOnFinish" type="checkbox" /> Screenshots</label>
+                <label class="check"><input id="trace" type="checkbox" /> Trace default</label>
+                <label class="check"><input id="video" type="checkbox" /> Compact video</label>
+                <label class="check"><input id="dbAllowWrite" type="checkbox" /> Allow DB writes</label>
+                <label class="check"><input id="aiEnabled" type="checkbox" /> Enable AI</label>
+              </div>
+              <h2 class="mt">Robustness</h2>
+              <div class="fields">
+                <label>Suite timeout <input id="timeoutMs" type="number" /></label>
+                <label>Step timeout <input id="stepTimeoutMs" type="number" /></label>
+                <label>Retries <input id="retries" type="number" /></label>
+                <label>Workers <input id="workers" type="number" /></label>
+                <label>Quarantine <input id="quarantineThreshold" type="number" step="0.05" /></label>
+                <label>Formats <input id="reportFormats" type="text" /></label>
+              </div>
+              <div class="checks row">
+                <label class="check"><input id="retryFlakyOnly" type="checkbox" /> Retry flaky only</label>
+                <label class="check"><input id="failFast" type="checkbox" /> Fail fast</label>
+                <label class="check"><input id="stepTimeline" type="checkbox" /> NL timeline</label>
+                <label class="check"><input id="quarantineEnabled" type="checkbox" /> Quarantine</label>
+                <label class="check"><input id="blockHeadedInProd" type="checkbox" /> Block headed in prod</label>
+                <label class="check"><input id="blockWriteInProd" type="checkbox" /> Block DB write in prod</label>
+              </div>
+            </div>
+          </section>
+
+          <!-- HISTORY -->
+          <section class="view" id="view-history" data-view="history" hidden>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <h2 style="margin:0">History</h2>
+                  <button type="button" class="btn ghost sm" id="refreshHistoryBtn">Refresh</button>
+                </div>
+                <div class="toolbar">
+                  <label>Status
+                    <select id="histFilterStatus">
+                      <option value="">All</option>
+                      <option value="passed">Passed</option>
+                      <option value="failed">Failed</option>
+                      <option value="error">Error</option>
+                    </select>
+                  </label>
+                  <label>Engine
+                    <select id="histFilterEngine">
+                      <option value="">All</option>
+                    </select>
+                  </label>
+                  <label>Sort
+                    <select id="histSort">
+                      <option value="date-desc">Date ↓</option>
+                      <option value="date-asc">Date ↑</option>
+                      <option value="duration-desc">Duration ↓</option>
+                      <option value="duration-asc">Duration ↑</option>
+                    </select>
+                  </label>
+                  <label>Search <input id="histSearch" type="text" placeholder="test / error" /></label>
+                </div>
+                <div id="history" class="table-wrap"><p class="empty">No history.</p></div>
+              </div>
+              <div class="panel">
+                <h2>Selected run</h2>
+                <div id="historyDetail" class="detail-pane">Select a row to inspect.</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- EVIDENCE -->
+          <section class="view" id="view-evidence" data-view="evidence" hidden>
+            <div class="panel">
+              <div class="panel-head">
+                <h2 style="margin:0">Evidence</h2>
+                <button type="button" class="btn ghost sm" id="refreshEvidenceBtn">Refresh</button>
+              </div>
+              <div class="toolbar">
+                <label>Kind
+                  <select id="evFilterKind">
+                    <option value="">All</option>
+                    <option value="screenshot">Screenshot</option>
+                    <option value="video">Video</option>
+                    <option value="trace">Trace</option>
+                    <option value="api_exchange">API</option>
+                    <option value="database_result">DB</option>
+                    <option value="log">Log</option>
+                  </select>
+                </label>
+                <label>Sort
+                  <select id="evSort">
+                    <option value="date-desc">Date ↓</option>
+                    <option value="date-asc">Date ↑</option>
+                    <option value="size-desc">Size ↓</option>
+                    <option value="size-asc">Size ↑</option>
+                  </select>
+                </label>
+                <label>Search <input id="evSearch" type="text" placeholder="path" /></label>
+              </div>
+              <div id="artifacts" class="cards gallery"><p class="empty">No evidence.</p></div>
+            </div>
+          </section>
+
+          <!-- REPORTS -->
+          <section class="view" id="view-reports" data-view="reports" hidden>
+            <div class="panel">
+              <div class="panel-head">
+                <h2 style="margin:0">Suite reports</h2>
+                <div class="actions tight">
+                  <button type="button" class="btn primary" id="generateReportBtn">Generate</button>
+                  <a class="btn ghost sm" href="/api/timeline/latest" target="_blank" rel="noreferrer">NL timeline</a>
+                  <button type="button" class="btn ghost sm" id="refreshReportsBtn">Refresh</button>
+                </div>
+              </div>
+              <div id="reports" class="cards" style="display:grid;gap:10px"><p class="empty">No reports.</p></div>
+            </div>
+          </section>
+
+          <!-- ANALYTICS -->
+          <section class="view" id="view-insights" data-view="insights" hidden>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <h2 style="margin:0">Execution report</h2>
+                  <button type="button" class="btn ghost sm" id="refreshFlakyBtn">Refresh</button>
+                </div>
+                <div id="analyticsStats" class="stat-row" style="margin-bottom:12px"></div>
+                <h2>Pass / fail over time</h2>
+                <div class="chart-box"><canvas id="trendChart" width="640" height="180"></canvas></div>
+                <h2 class="mt">By engine</h2>
+                <div class="chart-box"><canvas id="engineChart" width="640" height="160"></canvas></div>
+              </div>
+              <div class="panel">
+                <h2>Flaky trend · 30 days</h2>
+                <div id="flaky" class="results-list"><p class="empty">No data.</p></div>
+                <p class="hint">Computed from local history. <code>uqe doctor --compat</code> refreshes quarantine.</p>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <!-- hidden for form compatibility -->
+    <select id="nlFile" hidden></select>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

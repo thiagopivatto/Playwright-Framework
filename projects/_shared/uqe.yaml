@@ -1,0 +1,9 @@
+# Shared defaults for all projects (override per app)
+execution:
+  retryFlakyOnly: true
+  retries: 0
+policy:
+  blockHeadedInProd: true
+  blockWriteInProd: true
+reporting:
+  stepTimeline: true

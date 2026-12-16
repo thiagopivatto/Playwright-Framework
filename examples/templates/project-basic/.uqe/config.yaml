@@ -1,0 +1,27 @@
+# Universal QE — local project config
+# Tip: uqe config set --url https://your-site.com
+
+project:
+  name: "My Project"
+  slug: my-project
+  application: "My App"
+
+defaultEngine: playwright
+activeEnvironment: local
+
+environments:
+  local:
+    baseUrl: https://example.com/
+    apiBaseUrl: https://httpbin.org
+    variables: {}
+
+engines:
+  playwright:
+    browser: chromium
+    headless: true
+    screenshotOnFinish: true
+  api:
+    timeoutMs: 30000
+
+ai:
+  enabled: false

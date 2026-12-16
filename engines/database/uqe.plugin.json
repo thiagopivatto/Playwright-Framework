@@ -1,0 +1,17 @@
+{
+  "id": "@uqe/engine-database",
+  "kind": "engine",
+  "version": "0.1.0",
+  "contractsVersion": "1",
+  "displayName": "Database Testing Engine",
+  "entry": "./dist/index.js",
+  "platform": "database",
+  "capabilities": [
+    "db.query",
+    "db.select",
+    "db.assert",
+    "db.sqlite",
+    "db.postgres"
+  ],
+  "description": "SQL query assertions against SQLite (local) and PostgreSQL"
+}

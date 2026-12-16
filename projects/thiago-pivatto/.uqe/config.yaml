@@ -1,0 +1,74 @@
+# Universal QE — managed by dashboard / CLI
+# Secrets live in .uqe/secrets/ (never commit values)
+logLevel: info
+defaultEngine: playwright
+execution:
+  timeoutMs: 60000
+  stepTimeoutMs: 15000
+  suiteBudgetMs: 0
+  retries: 0
+  retryFlakyOnly: true
+  workers: 1
+  failFast: false
+ai:
+  enabled: false
+  selfHealingLevel: 0
+reporting:
+  formats:
+    - json
+  stepTimeline: true
+policy:
+  blockHeadedInProd: true
+  blockWriteInProd: true
+quarantine:
+  enabled: false
+  threshold: 0.4
+auth:
+  defaultCredential: default
+project:
+  name: Thiago Pivatto
+  slug: thiago-pivatto
+  application: Thiago Pivatto Website
+  tags: []
+activeEnvironment: local
+environments:
+  local:
+    label: local
+    baseUrl: https://www.thiagopivatto.com/
+    apiBaseUrl: https://httpbin.org
+    links:
+      home: https://www.thiagopivatto.com/
+      api: https://httpbin.org
+    variables: {}
+    secrets:
+      - api-token
+    credentials:
+      default:
+        username: demo
+        passwordSecret: password
+        tokenSecret: api-token
+  staging:
+    label: staging
+    baseUrl: https://staging.example.com/
+    apiBaseUrl: https://api.staging.example.com
+    links:
+      docs: https://docs.example.com
+    variables:
+      tenantId: demo
+    secrets: []
+    credentials: {}
+parameters:
+  locale: en-US
+engines:
+  playwright:
+    browser: chromium
+    headless: false
+    screenshotOnFinish: true
+  api:
+    timeoutMs: 30000
+  database:
+    driver: sqlite
+    database: .uqe/data/local.db
+    allowWrite: false
+    timeoutMs: 15000
+integrations: {}

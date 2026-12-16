@@ -1,0 +1,27 @@
+{
+  "name": "uqe",
+  "displayName": "Universal QE",
+  "description": "Run NL tests, open evidence, and lint steps from VS Code",
+  "version": "0.1.0",
+  "publisher": "universal-qe",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Testing", "Other"],
+  "activationEvents": ["onLanguage:markdown", "onCommand:uqe.runNl", "onCommand:uqe.lintNl"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "uqe.runNl", "title": "UQE: Run NL file" },
+      { "command": "uqe.lintNl", "title": "UQE: Lint NL file" },
+      { "command": "uqe.openTimeline", "title": "UQE: Open latest timeline" }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "uqe.runNl",
+          "when": "resourceExtname == .md",
+          "group": "navigation"
+        }
+      ]
+    }
+  }
+}

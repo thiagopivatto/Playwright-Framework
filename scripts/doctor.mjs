@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import process from 'node:process';
 
@@ -18,7 +18,7 @@ function check(name, ok, detail = '') {
 
 function tryCmd(cmd) {
   try {
-    return execSync(cmd, { encoding: 'utf8' }).trim();
+    return execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     return null;
   }
@@ -31,16 +31,13 @@ const nodeVersion = process.versions.node;
 const major = Number(nodeVersion.split('.')[0]);
 if (!check('Node.js >= 20', major >= 20, `found ${nodeVersion}`)) failures += 1;
 
+const npmVersion = tryCmd('npm -v');
+if (!check('npm available', Boolean(npmVersion), npmVersion ?? 'not found')) failures += 1;
 const pnpmVersion = tryCmd('pnpm -v');
-if (!check('pnpm available', Boolean(pnpmVersion), pnpmVersion ?? 'not found')) failures += 1;
+check('pnpm available (optional)', Boolean(pnpmVersion), pnpmVersion ?? 'not required on NAS');
 
 section('Workspace');
-const rootPkg = existsSync('package.json');
-if (!check('package.json present', rootPkg)) failures += 1;
-
-const workspace = existsSync('pnpm-workspace.yaml');
-if (!check('pnpm-workspace.yaml present', workspace)) failures += 1;
-
+if (!check('package.json present', existsSync('package.json'))) failures += 1;
 const packages = [
   'packages/shared/package.json',
   'packages/contracts/package.json',
@@ -48,19 +45,33 @@ const packages = [
   'packages/plugin-system/package.json',
   'packages/engine-registry/package.json',
   'packages/core/package.json',
+  'engines/web-playwright/package.json',
+  'engines/api/package.json',
+  'engines/database/package.json',
+  'apps/cli/package.json',
+  'apps/dashboard/server.mjs',
 ];
 for (const pkg of packages) {
   if (!check(`package ${pkg}`, existsSync(pkg))) failures += 1;
 }
 
 section('Architecture docs');
-for (const doc of ['ARCHITECTURE.md', 'ROADMAP.md', 'IMPLEMENTATION_STATUS.md']) {
+for (const doc of ['docs/ARCHITECTURE.md', 'docs/ROADMAP.md', 'README.md', 'deploy/Dockerfile']) {
   if (!check(doc, existsSync(doc))) failures += 1;
 }
+check('config/tsconfig.base.json', existsSync('config/tsconfig.base.json'));
+check('apps/api/server.mjs', existsSync('apps/api/server.mjs'));
+check('packages/security/package.json', existsSync('packages/security/package.json'));
+check('packages/ai-gateway/package.json', existsSync('packages/ai-gateway/package.json'));
+check('packages/integrations/package.json', existsSync('packages/integrations/package.json'));
 
 section('Optional tooling');
 const dockerVersion = tryCmd('docker -v');
-check('Docker', Boolean(dockerVersion), dockerVersion ?? 'not installed (Compose validation deferred)');
+if (dockerVersion) {
+  check('Docker', true, dockerVersion);
+} else {
+  console.log('[SKIP] Docker — not installed (optional; see deploy/)');
+}
 const gitVersion = tryCmd('git --version');
 check('git', Boolean(gitVersion), gitVersion ?? 'missing');
 
@@ -70,12 +81,18 @@ if (existsSync('node_modules')) {
     require.resolve('typescript/package.json');
     check('typescript resolvable', true);
   } catch {
-    check('typescript resolvable', false, 'run pnpm install');
+    check('typescript resolvable', false, 'run npm run setup');
     failures += 1;
   }
+  check('@uqe/shared linked', existsSync('node_modules/@uqe/shared'), 'run npm run build');
+  check('@uqe/security linked', existsSync('node_modules/@uqe/security'), 'run npm run build');
+  check('@uqe/ai-gateway linked', existsSync('node_modules/@uqe/ai-gateway'), 'run npm run build');
+  check('@uqe/integrations linked', existsSync('node_modules/@uqe/integrations'), 'run npm run build');
+  check('@uqe/engine-database linked', existsSync('node_modules/@uqe/engine-database'), 'run npm run build');
+  check('@uqe/cli linked', existsSync('node_modules/@uqe/cli'), 'run npm run build');
 } else {
   section('Installed packages');
-  check('node_modules', false, 'run pnpm install');
+  check('node_modules', false, 'run npm run setup');
   failures += 1;
 }
 

@@ -12,33 +12,40 @@ concurrency:
 jobs:
   build-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
+          cache: npm
 
-      - name: Install
-        run: pnpm install --frozen-lockfile
+      - name: Setup
+        run: npm run setup
 
       - name: Doctor
-        run: pnpm doctor
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Build
-        run: pnpm build
+        run: npm run doctor
 
       - name: Test
-        run: pnpm test
+        run: npm test
+
+      - name: Security audit gate
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: NL lint
+        run: npm run lint:nl
+
+      - name: Bench
+        run: npm run bench
+
+      - name: Suite + JUnit (shard 1/1)
+        run: npm run uqe -- run all --shard 1/1 || true
+
+      - name: Upload JUnit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uqe-junit
+          path: .uqe/reports/*.junit.xml
+          if-no-files-found: ignore

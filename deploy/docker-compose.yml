@@ -1,0 +1,32 @@
+# Optional self-host stack for Universal QE
+# From repo root: docker compose -f deploy/docker-compose.yml up --build
+services:
+  uqe:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "4173:4173"
+      - "4174:4174"
+    environment:
+      UQE_DASHBOARD_PORT: "4173"
+      UQE_API_PORT: "4174"
+    volumes:
+      - uqe-data:/app/.uqe
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["db"]
+    environment:
+      POSTGRES_USER: uqe
+      POSTGRES_PASSWORD: uqe
+      POSTGRES_DB: uqe
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+
+volumes:
+  uqe-data:
+  pg-data:

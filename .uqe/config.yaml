@@ -1,0 +1,26 @@
+# Universal QE — local project config (managed by dashboard/CLI)
+project:
+  name: Thiago Pivatto
+  slug: thiago-pivatto
+  application: Thiago Pivatto Website
+defaultEngine: playwright
+activeEnvironment: local
+environments:
+  local:
+    baseUrl: https://www.thiagopivatto.com/
+    apiBaseUrl: https://httpbin.org
+    variables: {}
+engines:
+  playwright:
+    browser: chromium
+    headless: true
+    screenshotOnFinish: true
+  api:
+    timeoutMs: 30000
+  database:
+    driver: sqlite
+    database: .uqe/data/local.db
+    allowWrite: false
+    timeoutMs: 15000
+ai:
+  enabled: false
