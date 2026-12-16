@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "references": [
+    { "path": "../contracts" },
+    { "path": "../shared" },
+    { "path": "../configuration" },
+    { "path": "../plugin-system" },
+    { "path": "../engine-registry" }
+  ],
+  "include": ["src/**/*"],
+  "exclude": ["src/**/*.test.ts"]
+}

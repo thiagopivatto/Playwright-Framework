@@ -1,0 +1,19 @@
+{
+  "id": "@uqe/engine-web-playwright",
+  "kind": "engine",
+  "version": "0.1.0",
+  "contractsVersion": "1",
+  "displayName": "Playwright Web Engine",
+  "entry": "./dist/index.js",
+  "platform": "web",
+  "capabilities": [
+    "web.browser.chromium",
+    "web.browser.firefox",
+    "web.browser.webkit",
+    "web.headless",
+    "web.headed",
+    "web.screenshot",
+    "web.trace"
+  ],
+  "description": "First-class Playwright adapter for Universal QE web automation"
+}

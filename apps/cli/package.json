@@ -1,0 +1,30 @@
+{
+  "name": "@uqe/cli",
+  "version": "0.1.0",
+  "description": "Universal QE command-line interface",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "uqe": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rimraf dist",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint src --max-warnings=0",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@uqe/configuration": "workspace:*",
+    "@uqe/core": "workspace:*",
+    "@uqe/engine-web-playwright": "workspace:*",
+    "@uqe/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
