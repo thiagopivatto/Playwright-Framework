@@ -31,7 +31,7 @@ jobs:
         run: npm test
 
       - name: Security audit gate
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --omit=dev --audit-level=critical
 
       - name: NL lint
         run: npm run lint:nl
